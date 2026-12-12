@@ -18,6 +18,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 兜底：任何环节卡住（例如误启动服务进程）都会在 15 分钟后失败退出
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -42,7 +44,10 @@ jobs:
           ls -l gopeed.zip
           unzip -j gopeed.zip '*/gopeed' -d .
           chmod +x gopeed
-          ./gopeed version || true
+          # 注意：不要执行 ./gopeed —— 这个二进制没有 version 子命令，
+          # 直接运行会启动 HTTP 服务并阻塞，导致 job 永久卡住。
+          file gopeed
+          echo "size=$(stat -c%s gopeed)" >> "$GITHUB_ENV"
           echo "sha256=$(sha256sum gopeed | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Set up Buildx
