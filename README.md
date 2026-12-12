@@ -54,9 +54,11 @@ kubectl apply -f deploy/gopeed.yaml
 ```
 
 - 访问：`https://gopeed.lmxkh.win:8443/`（HTTP 为 `:8000`）
-- 下载目录：宿主 `/home/gymonkey/gopeed/Downloads`
+- 下载目录：宿主 `/media/sda`（466G 数据盘，fuseblk）
 - 状态目录：宿主 `/home/gymonkey/gopeed/storage`
 - 端口：容器内 `9999`，只通过 Service 暴露；**不使用 hostPort、不改动 traefik 的 8000/8443**
+- 启动命令覆盖了上游 `entrypoint.sh`：跳过 `chown -R ${PUID}:${PGID} /app`，
+  因为下载目录挂在大容量盘上，递归 chown 会遍历全部文件导致启动极慢；目标目录本身已是 uid 1000 属主。
 
 ## 说明
 

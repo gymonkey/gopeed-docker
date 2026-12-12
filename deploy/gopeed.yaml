@@ -35,6 +35,13 @@ spec:
         - name: gopeed
           image: ghcr.io/gymonkey/gopeed:v2.0.0
           imagePullPolicy: IfNotPresent
+          # 上游 entrypoint.sh 会执行 chown -R ${PUID}:${PGID} /app，
+          # 下载目录指向大容量盘时会递归遍历全部文件（本例 384G/192 项），启动极慢。
+          # 目标目录本身已是 uid1000 属主，故直接降权启动、跳过递归 chown。
+          command:
+            - /bin/sh
+            - -c
+            - exec su-exec "${PUID}:${PGID}" ./gopeed "$@"
           ports:
             - name: http
               containerPort: 9999
@@ -79,8 +86,9 @@ spec:
       volumes:
         - name: downloads
           hostPath:
-            path: /home/gymonkey/gopeed/Downloads
-            type: DirectoryOrCreate
+            # 大容量盘（fuseblk，466G），留 82G 可用
+            path: /media/sda
+            type: Directory
         - name: storage
           hostPath:
             path: /home/gymonkey/gopeed/storage
