@@ -9,11 +9,14 @@
 
 ## 构建逻辑（与上游官方 Dockerfile 一致）
 
-1. `golang:1.27.4-alpine3.23` 里 `go mod download` 后编译：
+1. **先构建 Web UI**：`cmd/web/main.go` 里有 `//go:embed dist/*`，源码仓库不含该目录，
+   必须先在 `ui/flutter` 用 Flutter 构建：`flutter build web --release`，产物拷到 `cmd/web/dist/`。
+   （上游 CI 用的 Flutter 版本是 3.41.6）
+2. `golang:1.27.4-alpine3.23` 里 `go mod download` 后编译：
    `go build -tags nosqlite,web -o dist/gopeed github.com/GopeedLab/gopeed/cmd/web`
    并通过 `-ldflags` 注入 `Version` 与 `InDocker=true`。
-2. `alpine:3.23` 运行层，装 `su-exec`、`ca-certificates`、`tzdata`，暴露 `9999`。
-3. `entrypoint.sh` 直接用上游仓库里的那份（`chown` + `umask` + `su-exec` 降权），本仓库不复制，避免与上游漂移。
+3. `alpine:3.23` 运行层，装 `su-exec`、`ca-certificates`、`tzdata`，暴露 `9999`。
+4. `entrypoint.sh` 直接用上游仓库里的那份（`chown` + `umask` + `su-exec` 降权），本仓库不复制，避免与上游漂移。
 
 ## 目录
 
