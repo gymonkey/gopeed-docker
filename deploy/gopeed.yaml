@@ -57,8 +57,10 @@ spec:
             - name: TZ
               value: Asia/Shanghai
           volumeMounts:
+            # gopeed 的 config.downloadDir 就是 /Downloads（预编译版默认值），
+            # 因此只挂这一个路径即可；/app/Downloads 它并不引用，已移除。
             - name: downloads
-              mountPath: /app/Downloads
+              mountPath: /Downloads
             - name: storage
               mountPath: /app/storage
           readinessProbe:
